@@ -2,3 +2,4 @@
 venv/
 telecom_pipeline/data/
 *.csv
+node_modules/

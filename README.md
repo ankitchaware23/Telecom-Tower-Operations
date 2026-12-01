@@ -112,6 +112,7 @@ Telecom-Tower-Operations/
 🚀 How to Run Locally
 Part A: Python Data Processing
 ⚠️ Note: The original Africa_towers.csv dataset is 256MB and was excluded from this repository. A 1000-row sample (Africa_towers_sample.csv) is provided in the data/ folder for end-to-end testing.
+The pipeline uses this sample by default. To process the full dataset, place it in `data/` and update `INPUT_FILE` in `src/config.py` to its filename.
 
 Clone the repository and navigate to the project directory:
 

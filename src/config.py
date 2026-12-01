@@ -2,7 +2,7 @@ import os
 
 # File Paths
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-INPUT_FILE = os.path.join(BASE_DIR, 'data', 'Africa towers.csv')
+INPUT_FILE = os.path.join(BASE_DIR, 'data', 'Africa_towers_sample.csv')
 OUTPUT_FILE = os.path.join(BASE_DIR, 'data', 'FULL_telecom_dataset.csv')
 
 # Transformation Parameters
