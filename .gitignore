@@ -1,5 +1,10 @@
-/data
 venv/
+__pycache__/
+*.pyc
 telecom_pipeline/data/
-*.csv
 node_modules/
+*.csv
+!/data/
+/data/*
+!/data/Africa_towers_sample.csv
+!/data/FULL_telecom_dataset.csv

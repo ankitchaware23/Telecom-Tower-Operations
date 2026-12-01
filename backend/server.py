@@ -122,6 +122,9 @@ class TelemetryStore:
                 "maintenance_types": [],
                 "signal_quality": [],
                 "cost_trend": [],
+                "coverage_gaps_by_network": [],
+                "drop_rate_buckets": [],
+                "root_causes": [],
             }
 
         status_counts = df["tower_status"].value_counts()
@@ -291,6 +294,44 @@ class TelemetryStore:
             for _, r in t_grp.iterrows()
         ]
 
+        gap_grp = df.groupby("network", as_index=False).agg(
+            total_cells=("cid", "count"),
+            gap_cells=("coverage_gap", "sum"),
+        ).sort_values("gap_cells", ascending=False)
+        coverage_gaps_by_network = [
+            {
+                "network": r["network"],
+                "gap_cells": int(r["gap_cells"]),
+                "gap_pct": round((int(r["gap_cells"]) / max(1, int(r["total_cells"]))) * 100, 2),
+            }
+            for _, r in gap_grp.iterrows()
+        ]
+
+        bins = [-0.01, 1, 2, 5, 10, 101]
+        labels = ["0-1%", "1-2%", "2-5%", "5-10%", "10%+"]
+        bucket_counts = pd.cut(df["drop_rate"], bins=bins, labels=labels).value_counts()
+        drop_rate_buckets = [
+            {"bucket": lbl, "count": int(bucket_counts.get(lbl, 0))}
+            for lbl in labels
+        ]
+
+        notes_df = df[df["notes"].str.len() > 0]
+        if len(notes_df) > 0:
+            rc_grp = notes_df.groupby("notes", as_index=False).agg(
+                incidents=("cid", "count"),
+                downtime_hours=("downtime_hours", "sum"),
+            ).sort_values("incidents", ascending=False).head(8)
+            root_causes = [
+                {
+                    "cause": r["notes"],
+                    "incidents": int(r["incidents"]),
+                    "downtime_hours": round(float(r["downtime_hours"]), 1),
+                }
+                for _, r in rc_grp.iterrows()
+            ]
+        else:
+            root_causes = []
+
         return {
             "kpis": kpis,
             "status_distribution": status_dist,
@@ -301,6 +342,9 @@ class TelemetryStore:
             "maintenance_types": maintenance_types,
             "signal_quality": signal_quality,
             "cost_trend": cost_trend,
+            "coverage_gaps_by_network": coverage_gaps_by_network,
+            "drop_rate_buckets": drop_rate_buckets,
+            "root_causes": root_causes,
         }
 
     def get_map_towers(self, params: dict) -> dict:
